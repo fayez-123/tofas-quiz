@@ -135,7 +135,7 @@ function log(payload) {
   const body = JSON.stringify(payload);
   try {
     if (navigator.sendBeacon) {
-      const ok = navigator.sendBeacon(WEBHOOK, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+      const ok = navigator.sendBeacon(WEBHOOK, body);
       if (ok) return;
     }
   } catch (e) {}
