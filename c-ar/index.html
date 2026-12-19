@@ -132,12 +132,19 @@ const clock = (s) => pad(Math.floor(Math.max(0, s) / 60)) + ':' + pad(Math.max(0
 const fmt = (tpl, map) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
 
 function log(payload) {
+  const body = JSON.stringify(payload);
+  try {
+    if (navigator.sendBeacon) {
+      const ok = navigator.sendBeacon(WEBHOOK, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+      if (ok) return;
+    }
+  } catch (e) {}
   try {
     fetch(WEBHOOK, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify(payload),
+      body: body,
       keepalive: true
     }).catch(function () {});
   } catch (e) {}
