@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كويز توفاس</title>
+<style>
+  :root { --ink:#251f21; --ink2:#585254; --line:#e7e4e2; --panel:#f6f2ef; --teal:#2f8f7c; --red:#c8323c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fdfcfb; color:var(--ink);
+         font-family: "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif; font-size:16px; line-height:1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.02em; }
+  .fact { color: var(--ink2); font-size: 14px; margin: 0 0 14px; }
+  .intro { color: var(--ink2); margin: 0 0 22px; }
+  h2 { font-size: 19px; margin: 30px 0 12px; }
+  .facts { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .frow { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .frow span:first-child { color: var(--ink2); font-size: 14px; }
+  .frow span:last-child { font-weight: 600; }
+  label.field { display:block; margin: 14px 0 6px; color: var(--ink2); font-size: 14px; }
+  input[type=text] { width:100%; min-height:48px; padding:10px 12px; font:inherit; font-size:16px;
+                     border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  input[type=text]:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; }
+  button.main { min-height:48px; padding:10px 22px; font:inherit; font-weight:600; color:#fff; background:var(--ink);
+                border:1px solid var(--ink); border-radius:6px; cursor:pointer; }
+  button.main:disabled { background:var(--panel); color:#b6b0ad; border-color:var(--line); cursor:default; }
+  .hint { color:var(--ink2); font-size:13px; }
+  .callout { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:14px 16px; margin:18px 0; }
+  .callout strong { display:block; margin-bottom:4px; }
+  .bar { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; font-size:14px; color:var(--ink2); }
+  .clock { font-weight:600; color:var(--ink); white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .clock.low { color: var(--red); }
+  .progress { height:3px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:18px; }
+  .progress i { display:block; height:100%; background:var(--teal); }
+  pre { margin:12px 0; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:8px;
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; line-height:1.75;
+        white-space:pre-wrap; overflow-wrap:break-word; direction:ltr; text-align:left; }
+  pre.out { direction:rtl; text-align:right; font-family:inherit; font-size:15px; line-height:1.9; }
+  .cap { color:var(--ink2); font-size:13px; margin-top:12px; }
+  .opt { display:flex; align-items:flex-start; gap:10px; width:100%; text-align:right; font:inherit; color:var(--ink);
+         background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; cursor:pointer; }
+  .opt:hover { border-color:#c9c3c0; }
+  .opt .num { flex:0 0 auto; width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+              border:1px solid var(--line); border-radius:99px; font-size:12px; font-weight:600; color:var(--ink2); }
+  .opt .body { flex:1 1 auto; min-width:0; }
+  .opt pre { margin:0; padding:0; border:0; background:transparent; font-size:13px; }
+  .opt .text { white-space:pre-wrap; line-height:1.8; }
+  .opt.right { border-color:var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+  .opt.wrong { border-color:var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+  .opt.dim { opacity:.55; }
+  .mark { font-weight:700; }
+  .mark.ok { color:var(--teal); }
+  .mark.no { color:var(--red); }
+  .fb { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:12px 14px; margin:14px 0; }
+  .fb strong { display:block; }
+  .fb.ok { border-color:var(--teal); } .fb.ok strong { color:var(--teal); }
+  .fb.no { border-color:var(--red); } .fb.no strong { color:var(--red); }
+  .fb span { display:block; color:var(--ink2); font-size:14px; margin-top:4px; }
+  .score { display:flex; align-items:baseline; gap:14px; margin:6px 0 12px; }
+  .score b { font-size:40px; letter-spacing:-.02em; }
+  .score span { color:var(--ink2); font-size:16px; }
+  .review { border-top:1px solid var(--line); }
+  .rrow { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .rrow .q { color:var(--ink); }
+  .rrow .d { color:var(--ink2); font-size:13px; }
+  .rrow .v { font-weight:600; white-space:nowrap; }
+  .rrow .v.ok { color:var(--teal); } .rrow .v.no { color:var(--red); }
+  footer { margin-top:34px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink2); font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>كويز توفاس</h1>
+  <p class="fact">20 سؤال · 30 دقيقة</p>
+  <p class="intro">20 سؤال اختيار من متعدد من أسئلة امتحانات توفاس السابقة. كل إجابة بتتصحح لوحدها، والدرجة بتظهر في الآخر أوتوماتيك.</p>
+
+  <div class="facts"><div class="frow"><span>المعلّم</span><span>م. فايز محمد</span></div><div class="frow"><span>الموبايل</span><span>01014840754</span></div><div class="frow"><span>عدد الأسئلة</span><span>20 سؤال</span></div><div class="frow"><span>المدة</span><span>30 دقيقة</span></div></div>
+
+  <section id="stage-intro">
+    <h2>ابدأ الكويز</h2>
+    <p class="intro">اكتب اسمك وبس، مفيش تسجيل ولا إيميل ولا كلمة سر. إعداد م. فايز محمد — <bdi>01014840754</bdi>.</p>
+    <label class="field" for="name">اسمك</label>
+    <input id="name" type="text" autocomplete="off" spellcheck="false" placeholder="اكتب اسمك هنا">
+    <div class="actions">
+      <button class="main" id="start" type="button" disabled>ابدأ الكويز</button>
+      <span class="hint">الوقت بيبدأ أول ما تضغط «ابدأ الكويز» ومش بيتوقف.</span>
+    </div>
+    <div class="callout"><strong>قبل ما تبدأ</strong>الكويز 20 سؤال في 30 دقيقة. بعد ما تختار إجابة، التصحيح بيظهر على طول ومش هتقدر تغيّر إجابتك.</div>
+  </section>
+
+  <section id="stage-quiz" class="hidden">
+    <h2 id="qhead"></h2>
+    <div class="bar"><span id="student"></span><span class="clock" id="clock"></span></div>
+    <div class="progress"><i id="prog"></i></div>
+    <p id="prompt"></p>
+    <div id="code"></div>
+    <div id="outwrap" class="hidden"><p class="cap">المخرجات المطلوبة</p><pre class="out" id="out"></pre></div>
+    <div id="options"></div>
+    <div id="fb" class="fb hidden"><strong></strong><span></span></div>
+    <div class="actions hidden" id="nextwrap"><button class="main" id="next" type="button"></button></div>
+  </section>
+
+  <section id="stage-done" class="hidden">
+    <h2>النتيجة</h2>
+    <div class="score"><b id="scorenum"></b><span id="scorepct"></span></div>
+    <p id="finished"></p>
+    <div class="callout"><strong>النتيجة</strong>درجتك اتسجلت باسمك، وم. فايز بيشوف مين دخل الكويز ونتيجة كل واحد.</div>
+    <div class="review" id="review"></div>
+  </section>
+
+  <footer>الأسئلة مأخوذة من ملف امتحانات توفاس السابقة. التصحيح آلي، وم. فايز محمد — 01014840754.</footer>
+</div>
+
+<script>
+const S = {"lang": "ar", "dir": "rtl", "title": "كويز توفاس", "fact": "{n} سؤال · 30 دقيقة", "intro": "20 سؤال اختيار من متعدد من أسئلة امتحانات توفاس السابقة. كل إجابة بتتصحح لوحدها، والدرجة بتظهر في الآخر أوتوماتيك.", "facts": [["المعلّم", "م. فايز محمد"], ["الموبايل", "01014840754"], ["عدد الأسئلة", "{n} سؤال"], ["المدة", "30 دقيقة"]], "start_head": "ابدأ الكويز", "start_p": "اكتب اسمك وبس، مفيش تسجيل ولا إيميل ولا كلمة سر. إعداد م. فايز محمد — <bdi>01014840754</bdi>.", "name_label": "اسمك", "name_ph": "اكتب اسمك هنا", "start_btn": "ابدأ الكويز", "hint": "الوقت بيبدأ أول ما تضغط «ابدأ الكويز» ومش بيتوقف.", "note_title": "قبل ما تبدأ", "note": "الكويز 20 سؤال في 30 دقيقة. بعد ما تختار إجابة، التصحيح بيظهر على طول ومش هتقدر تغيّر إجابتك.", "q_of": "سؤال {i} من {n}", "student": "الطالب: {name}", "time_left": "الوقت المتبقي", "output_label": "المخرجات المطلوبة", "right": "إجابة صحيحة", "wrong": "إجابة غير صحيحة", "right_is": "الإجابة الصحيحة رقم", "next": "السؤال التالي", "show_score": "اعرض الدرجة", "score_head": "النتيجة", "finished": "{name}، خلصت الكويز في {time}.", "score_note": "درجتك اتسجلت باسمك، وم. فايز بيشوف مين دخل الكويز ونتيجة كل واحد.", "your_answer": "إجابتك", "the_right": "الصح", "none": "مفيش", "correct_word": "صح", "wrong_word": "غلط", "footer": "الأسئلة مأخوذة من ملف امتحانات توفاس السابقة. التصحيح آلي، وم. فايز محمد — 01014840754.", "need_name": "اكتب اسمك الأول (حرفين على الأقل).", "version": "C-ar"};
+const QUESTIONS = [{"id": 1, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let price = 2500;\nlet discount = 500;\n\nif (price >= 2500) {\n  console.log(\"تحصل على خصم 500 ين لأن إجمالي مشترياتك يتجاوز 2500 ين.\");\n  price = price - discount;\n}\nconsole.log(\"مبلغ الدفع:\");\nconsole.log(price);"}, {"code": "let price = 2500;\nlet discount = 500;\n\nprice >= 2500 {\n  console.log(\"تحصل على خصم 500 ين لأن إجمالي مشترياتك يتجاوز 2500 ين.\");\n  price = price - discount;\n}\nconsole.log(\"مبلغ الدفع:\");\nconsole.log(price);"}, {"code": "let price = 2500;\nlet discount = 500;\n\nprice = price - discount;\nprice >= 2500 {\n  console.log(\"تحصل على خصم 500 ين لأن إجمالي مشترياتك يتجاوز 2500 ين.\");\n}\nconsole.log(\"مبلغ الدفع:\");\nconsole.log(price);"}, {"code": "let price = 2500;\nlet discount = 500;\n\nprice = price - discount;\nif (price >= 2500) {\n  console.log(\"تحصل على خصم 500 ين لأن إجمالي مشترياتك يتجاوز 2500 ين.\");\n}\nconsole.log(\"مبلغ الدفع:\");\nconsole.log(price);"}], "answer": 0, "why": "لازم if (price >= 2500) قبل الخصم؛ الباقي فيه شرط من غير if أو الخصم اتحسب قبل الشرط.", "output": "تحصل على خصم 500 ين لأن إجمالي مشترياتك يتجاوز 2500 ين.\nمبلغ الدفع:\n2000"}, {"id": 2, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "\"سعيد بلقائك، أنا كين.\";\n\"أتطلع إلى العمل معك.\";"}, {"code": "console.log;(\"سعيد بلقائك، أنا كين.\")\nconsole.log;(\"أتطلع إلى العمل معك.\")"}, {"code": "console.log(\"سعيد بلقائك، أنا كين.\");\nconsole.log(\"أتطلع إلى العمل معك.\");"}], "answer": 2, "why": "console.log لازم تتكتب كدالة بالقوسين، والباقي فيه ; في مكان غلط.", "output": "سعيد بلقائك، أنا كين.\nأتطلع إلى العمل معك."}, {"id": 3, "prompt": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج:", "options": [{"text": "دعنا نحسب.\n2"}, {"text": "دعنا نحسب.\n50"}, {"text": "دعنا نحسب.\n5"}, {"text": "دعنا نحسب.\n15"}], "answer": 1, "why": "10 × 5 = 50، فالطبع 50.", "stemCode": "console.log(\"دعنا نحسب.\");\nconsole.log(10 * 5);"}, {"id": 4, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let month = \"سبتمبر\";\n\nconsole.log(month);"}, {"code": "let month \"سبتمبر\";\n\nconsole.log(month);"}, {"code": "let month > \"سبتمبر\" ;\nconsole.log(month) ;"}], "answer": 0, "why": "التعريف لازم = بين الاسم والقيمة.", "output": "سبتمبر"}, {"id": 5, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let month = \"سبتمبر\";\n\nif {\n  console.log(\"لا يزال حر الصيف مستمرًا وشديدًا.\");\n}"}, {"code": "let month > \"سبتمبر\";\nif {\n  console.log(\"لا يزال حر الصيف مستمرًا وشديدًا.\");\n}"}, {"code": "let month = \"سبتمبر\";\n\nif (month == \"سبتمبر\") {\n  console.log(\"لا يزال حر الصيف مستمرًا وشديدًا.\");\n}"}, {"code": "let month > \"سبتمبر\";\n\nif (month == \"سبتمبر\") {\n  console.log(\"لا يزال حر الصيف مستمرًا وشديدًا.\");\n}"}], "answer": 2, "why": "لازم = في التعريف و if (month == \"سبتمبر\") حوالين الشرط.", "output": "لا يزال حر الصيف مستمرًا وشديدًا."}, {"id": 6, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let favouriteFood = \"أرز أومليت\";\nlet todayDinner = \"أرز أومليت\";\n\nif (favouriteFood - todayDinner) {\n  console.log(\"عشاء الليلة هو طعامي المفضل.\");\n}"}, {"code": "let favouriteFood = \"أرز أومليت\";\nlet todayDinner = \"أرز أومليت\";\n\nif (favouriteFood == todayDinner) {\n  console.log(\"عشاء الليلة هو طعامي المفضل.\");\n}"}, {"code": "let favouriteFood = \"أرز أومليت\";\nlet todayDinner = \"أرز أومليت\";\n\nif (favouriteFood < todayDinner) {\n  console.log(\"عشاء الليلة هو طعامي المفضل.\");\n}"}], "answer": 1, "why": "المقارنة لازم تكون ==", "output": "عشاء الليلة هو طعامي المفضل."}, {"id": 7, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let destination = \"مدرسة\";\n\nif (destination == \"موقف الحافلات.\") {\n  console.log(\"وصلت إلى موقف الحافلات.\");\n} else if (destination == \"مدرسة\") {\n  console.log(\"وصلت إلى المدرسة.\");\n} else {\n  console.log(\"لا أعرف الوجهة.\");\n}"}, {"code": "let destination = \"مدرسة\";\n\nif (destination == \"موقف الحافلات.\") {\n  console.log(\"وصلت إلى موقف الحافلات.\");\n} else (destination == \"مدرسة\") {\n  console.log(\"وصلت إلى المدرسة.\");\n} else {\n  console.log(\"لا أعرف الوجهة.\");\n}"}, {"code": "let destination = \"مدرسة\";\n\nif (destination = \"موقف الحافلات.\") {\n  console.log(\"وصلت إلى موقف الحافلات.\");\n} else if (destination = \"مدرسة\") {\n  console.log(\"وصلت إلى المدرسة.\");\n} else {\n  console.log(\"لا أعرف الوجهة.\");\n}"}, {"code": "let destination = \"مدرسة\";\n\nif (destination = \"موقف الحافلات.\") {\n  console.log(\"وصلت إلى موقف الحافلات.\");\n} else (destination = \"مدرسة\") {\n  console.log(\"وصلت إلى المدرسة.\");\n} else {\n  console.log(\"لا أعرف الوجهة.\");\n}"}], "answer": 0, "why": "لازم else if مش else لوحدها، و == في المقارنة.", "output": "وصلت إلى المدرسة."}, {"id": 8, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let action = \"يدرس\";\nlet timeZone = 16;\n\nif (timeZone < 15) {\n  action = \"سأتناول وجبة خفيفة.\";\n}\nconsole.log(action);"}, {"code": "let action = \"يدرس\";\nlet timeZone = 16;\n\nif (timeZone > 15) {\n  action(\"سأتناول وجبة خفيفة.\");\n}\nconsole.log(action);"}, {"code": "let action = \"يدرس\";\nlet timeZone = 16;\n\nif (timeZone > 15) {\n  action = \"سأتناول وجبة خفيفة.\";\n}\nconsole.log(action);"}, {"code": "let action = \"يدرس\";\nlet timeZone = 16;\n\nif (timeZone < 15) {\n  action(\"سأتناول وجبة خفيفة.\");\n}\nconsole.log(action);"}], "answer": 2, "why": "16 أكبر من 15، فالإسناد action = ... لازم يحصل جوه الشرط.", "output": "سأتناول وجبة خفيفة."}, {"id": 9, "prompt": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج:", "options": [{"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num يساوي 7\");\n} else (num == 9) {\n  console.log(\"num يساوي 9\");\n} else {\n  console.log(\"num هو رقم لا يساوي 7 أو 9\");\n}\nif (num > 10) {\n  console.log(\"num هو عدد أكبر من 10\");\n}"}, {"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num يساوي 7\");\n} else if (num == 9) {\n  console.log(\"num يساوي 9\");\n} else {\n  console.log(\"num هو رقم لا يساوي 7 أو 9\");\n}\nif (num > 10) {\n  console.log(\"num هو عدد أكبر من 10\");\n}"}, {"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num يساوي 7\");\n} else (num == 9) {\n  console.log(\"num يساوي 9\");\n} else {\n  console.log(\"num هو رقم لا يساوي 7 أو 9\");\n}\nif (num < 10) {\n  console.log(\"num هو عدد أكبر من 10\");\n}"}, {"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num يساوي 7\");\n} else if (num == 9) {\n  console.log(\"num يساوي 9\");\n} else {\n  console.log(\"num هو رقم لا يساوي 7 أو 9\");\n}\nif (num < 10) {\n  console.log(\"num هو عدد أكبر من 10\");\n}"}], "answer": 1, "why": "15 مش 7 ولا 9 فبيطبع الرسالة التالتة، و 15 أكبر من 10 فبيطبع السطر التاني، ولازم else if.", "output": "num هو رقم لا يساوي 7 أو 9\nnum هو عدد أكبر من 10"}, {"id": 10, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let greeting = \"هيا نأكل.\";\n\nconsole.log(greeting);\ngreeting(\"شكرًا على الوجبة.\");\nconsole.log(greeting);"}, {"code": "let greeting = \"هيا نأكل.\";\n\ngreeting(\"شكرًا على الوجبة.\");\nconsole.log(greeting);\nconsole.log(greeting);"}, {"code": "let greeting = \"هيا نأكل.\";\n\ngreeting = \"شكرًا على الوجبة.\";\nconsole.log(greeting);\nconsole.log(greeting);"}, {"code": "let greeting = \"هيا نأكل.\";\n\nconsole.log(greeting);\ngreeting = \"شكرًا على الوجبة.\";\nconsole.log(greeting);"}], "answer": 3, "why": "لازم نطبع الأول، بعدين نسند القيمة الجديدة، وبعدين نطبع تاني.", "output": "هيا نأكل.\nشكرًا على الوجبة."}, {"id": 11, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "if (weight >= 60) {\n  console.log(\"وزني 60 كجم أو أكثر.\");\n} else {\n  console.log(\"وزني أقل من 60 كجم.\");\n}\n\nlet weight = 40;"}, {"code": "let weight = 40;\n\nif (weight >= 60) {\n  console.log(\"وزني 60 كجم أو أكثر.\");\n} else {\n  console.log(\"وزني أقل من 60 كجم.\");\n}"}, {"code": "let weight = 40;\n\nif (weight >= 60) {\n  console.log(\"وزني 60 كجم أو أكثر.\");\n} if {\n  console.log(\"وزني أقل من 60 كجم.\");\n}"}, {"code": "if (weight >= 60) {\n  console.log(\"وزني 60 كجم أو أكثر.\");\n} if {\n  console.log(\"وزني أقل من 60 كجم.\");\n}\nlet weight = 40;"}], "answer": 1, "why": "التعريف قبل الاستخدام، و 40 أقل من 60 فبيطبع السطر التاني، ولازم else.", "output": "وزني أقل من 60 كجم."}, {"id": 12, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let sport \"كرة القدم.\";\n\nsport;"}, {"code": "let sport = \"كرة القدم.\";\n\nconsole.log(sport);"}, {"code": "let sport \"كرة القدم.\";\n\nconsole.log(sport);"}, {"code": "let sport = \"كرة القدم.\";\n\nsport;"}], "answer": 1, "why": "التعريف لازم = والطبع بـ console.log.", "output": "كرة القدم."}, {"id": 13, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let batteryResidual = 20;\n\nif (batteryResidual < 10) {\n  console.log(\"يوصى بالشحن.\");\n} else (batteryResidual < 30) {\n  console.log(\"البطارية منخفضة.\");\n} else {\n  console.log(\"مستوى البطارية جيد.\");\n}"}, {"code": "let batteryResidual = 20;\n\nif (batteryResidual < 10) {\n  console.log(\"يوصى بالشحن.\");\n} else if (batteryResidual < 30) {\n  console.log(\"البطارية منخفضة.\");\n} else {\n  console.log(\"مستوى البطارية جيد.\");\n}"}], "answer": 1, "why": "20 مش أقل من 10 لكن أقل من 30 فبيطبع البطارية منخفضة، ولازم else if.", "output": "البطارية منخفضة."}, {"id": 14, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let plan \"B\";\n\nif (plan == \"A\") {\n  console.log(\"أنت على الخطة الممتازة.\");\n} else if (plan == \"B\") {\n  console.log(\"أنت على الخطة العادية.\");\n} else {\n  console.log(\"أنت على الخطة الخفيفة.\");\n}"}, {"code": "let plan \"B\";\n\nif (plan == \"A\") {\n  console.log(\"أنت على الخطة الممتازة.\");\n} (plan == \"B\") {\n  console.log(\"أنت على الخطة العادية.\");\n} else {\n  console.log(\"أنت على الخطة الخفيفة.\");\n}"}, {"code": "let plan = \"B\";\n\nif (plan == \"A\") {\n  console.log(\"أنت على الخطة الممتازة.\");\n} (plan == \"B\") {\n  console.log(\"أنت على الخطة العادية.\");\n} else {\n  console.log(\"أنت على الخطة الخفيفة.\");\n}"}, {"code": "let plan = \"B\";\n\nif (plan == \"A\") {\n  console.log(\"أنت على الخطة الممتازة.\");\n} else if (plan == \"B\") {\n  console.log(\"أنت على الخطة العادية.\");\n} else {\n  console.log(\"أنت على الخطة الخفيفة.\");\n}"}], "answer": 3, "why": "plan = \"B\" فبيطبع الخطة العادية، ولازم = في التعريف و else if.", "output": "أنت على الخطة العادية."}, {"id": 15, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let group = \"أبيض\";\nlet num = 15;\n\nif (group == \"أبيض\") {\n  console.log(\"الفريق الأبيض.\");\n} else {\n  console.log(\"الفريق الأحمر.\");\n}\nif (num < 10) {\n  console.log(\"المجموعة A.\");\n} else (num < 20) {\n  console.log(\"المجموعة B.\");\n} else {\n  console.log(\"المجموعة C.\");\n}"}, {"code": "let group = \"أبيض\";\nlet num = 15;\n\nif (group == \"أبيض\") {\n  console.log(\"الفريق الأبيض.\");\n}\nconsole.log(\"الفريق الأحمر.\");\nif (num < 10) {\n  console.log(\"المجموعة A.\");\n} else (num < 20) {\n  console.log(\"المجموعة B.\");\n} else {\n  console.log(\"المجموعة C.\");\n}"}, {"code": "let group = \"أبيض\";\nlet num = 15;\n\nif (group == \"أبيض\") {\n  console.log(\"الفريق الأبيض.\");\n} else {\n  console.log(\"الفريق الأحمر.\");\n}\nif (num < 10) {\n  console.log(\"المجموعة A.\");\n} else if (num < 20) {\n  console.log(\"المجموعة B.\");\n} else {\n  console.log(\"المجموعة C.\");\n}"}, {"code": "let group = \"أبيض\";\nlet num = 15;\n\nif (group == \"أبيض\") {\n  console.log(\"الفريق الأبيض.\");\n}\nconsole.log(\"الفريق الأحمر.\");\nif (num < 10) {\n  console.log(\"المجموعة A.\");\n} else if (num < 20) {\n  console.log(\"المجموعة B.\");\n} else {\n  console.log(\"المجموعة C.\");\n}"}], "answer": 2, "why": "أبيض فالفريق الأبيض، و 15 مش أقل من 10 لكن أقل من 20 فالمجموعة B، ولازم else if.", "output": "الفريق الأبيض.\nالمجموعة B."}, {"id": 16, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let password = \"123456\";\n\nif (password \"123456\") {\n  console.log(\"فتح القفل.\");\n} if {\n  console.log(\"كلمة مرور غير صحيحة.\");\n}"}, {"code": "let password = \"123456\";\n\nif (password \"123456\") {\n  console.log(\"فتح القفل.\");\n} else {\n  console.log(\"كلمة مرور غير صحيحة.\");\n}"}, {"code": "let password = \"123456\";\n\nif (password == \"123456\") {\n  console.log(\"فتح القفل.\");\n} else {\n  console.log(\"كلمة مرور غير صحيحة.\");\n}"}, {"code": "let password = \"123456\";\n\nif (password == \"123456\") {\n  console.log(\"فتح القفل.\");\n} if {\n  console.log(\"كلمة مرور غير صحيحة.\");\n}"}], "answer": 2, "why": "لازم == في المقارنة و else للكلمة الغلط.", "output": "فتح القفل."}, {"id": 17, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nif (myTestScore > classAverage) {\n  console.log(\"كانت درجة اختباري أقل من متوسط الصف.\");\n} else {\n  console.log(\"كانت درجة اختباري أعلى من متوسط الصف.\");\n}"}, {"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nif (myTestScore < classAverage) {\n  console.log(\"كانت درجة اختباري أقل من متوسط الصف.\");\n} else {\n  console.log(\"كانت درجة اختباري أعلى من متوسط الصف.\");\n}"}, {"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nelse (myTestScore > classAverage) {\n  console.log(\"كانت درجة اختباري أقل من متوسط الصف.\");\n} else {\n  console.log(\"كانت درجة اختباري أعلى من متوسط الصف.\");\n}"}, {"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nelse (myTestScore < classAverage) {\n  console.log(\"كانت درجة اختباري أقل من متوسط الصف.\");\n} else {\n  console.log(\"كانت درجة اختباري أعلى من متوسط الصف.\");\n}"}], "answer": 1, "why": "70 أقل من 80 فبيطبع أقل من المتوسط، ولازم if في الأول.", "output": "كانت درجة اختباري أقل من متوسط الصف."}, {"id": 18, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price < wallet) {\n  console.log(\"سأقوم بالشراء.\");\n  wallet = wallet - price;\n}\nif (wallet == 0) {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n} else {\n  console.log(\"هذا هو مقدار المال الذي لديك.\");\n  console.log(wallet);\n}"}, {"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price > wallet) {\n  console.log(\"سأقوم بالشراء.\");\n  wallet = wallet - price;\n}\nif (wallet == 0) {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n} else {\n  console.log(\"هذا هو مقدار المال الذي لديك.\");\n  console.log(wallet);\n}"}, {"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price > wallet) {\n  console.log(\"سأقوم بالشراء.\");\n  wallet = wallet - price;\n}\nif (wallet = 0) {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n} else {\n  console.log(\"هذا هو مقدار المال الذي لديك.\");\n  console.log(wallet);\n}"}, {"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price < wallet) {\n  console.log(\"سأقوم بالشراء.\");\n  wallet = wallet - price;\n}\nif (wallet = 0) {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n} else {\n  console.log(\"هذا هو مقدار المال الذي لديك.\");\n  console.log(wallet);\n}"}], "answer": 0, "why": "price < wallet فبيشتري، wallet بيبقى 2000، و 2000 مش صفر فبيطبع المبلغ، ولازم == في الشرط التاني.", "output": "سأقوم بالشراء.\nهذا هو مقدار المال الذي لديك.\n2000"}, {"id": 19, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "(\"إنه يوم حار.\");"}, {"code": "console.log(\"إنه يوم حار.\");"}], "answer": 1, "why": "لازم console.log عشان يطبع؛ الأقواس لوحدها مبتطبعش.", "output": "إنه يوم حار."}, {"id": 20, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let apple = 3;\n\nconsole.log(apple);\nif {\n  apple = apple + 5;\n  console.log(\"اشتريت المزيد من التفاح\");\n}"}, {"code": "let apple = 3;\n\nif {\n  apple = apple + 5;\n  console.log(\"اشتريت المزيد من التفاح\");\n}\nconsole.log(apple);"}, {"code": "let apple = 3;\n\nif (apple < 5) {\n  apple = apple + 5;\n  console.log(\"اشتريت المزيد من التفاح\");\n}\nconsole.log(apple);"}, {"code": "let apple = 3;\n\nconsole.log(apple);\nif (apple < 5) {\n  apple = apple + 5;\n  console.log(\"اشتريت المزيد من التفاح\");\n}"}], "answer": 2, "why": "لازم if بشرط (apple < 5) والطبع النهائي بـ console.log(apple).", "output": "اشتريت المزيد من التفاح\n8"}];
+const _p = ["gwMDM1", "ZTItZTc2OGE1YT", "QwOS00YWViLWEw", "YmRmNzc0NjYtZT", "Job29rLnNpdGUv", "aHR0cHM6Ly93ZW"];
+const WEBHOOK = atob(_p.slice().reverse().join(''));
+const TOTAL = QUESTIONS.length;
+const DURATION = 1800;
+const sid = Math.random().toString(36).slice(2, 10);
+
+let stage = 'intro', index = 0, answers = new Array(TOTAL).fill(null);
+let deadline = null, left = DURATION, finished = false, studentName = '';
+
+const $ = (id) => document.getElementById(id);
+const pad = (v) => (v < 10 ? '0' + v : '' + v);
+const clock = (s) => pad(Math.floor(Math.max(0, s) / 60)) + ':' + pad(Math.max(0, s) % 60);
+const fmt = (tpl, map) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
+
+function log(payload) {
+  try {
+    fetch(WEBHOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(function () {});
+  } catch (e) {}
+}
+
+function showStage(name) {
+  stage = name;
+  $('stage-intro').classList.toggle('hidden', name !== 'intro');
+  $('stage-quiz').classList.toggle('hidden', name !== 'quiz');
+  $('stage-done').classList.toggle('hidden', name !== 'done');
+  window.scrollTo(0, 0);
+}
+
+$('name').addEventListener('input', function () {
+  $('start').disabled = this.value.trim().length < 2;
+});
+
+$('start').addEventListener('click', function () {
+  const clean = $('name').value.trim().replace(/\s+/g, ' ');
+  if (clean.length < 2) return;
+  studentName = clean;
+  deadline = Date.now() + DURATION * 1000;
+  left = DURATION;
+  showStage('quiz');
+  render();
+  log({ type: 'entry', name: clean, sid: sid, version: S.version, at: new Date().toISOString() });
+  window.setInterval(tick, 1000);
+});
+
+function tick() {
+  if (stage !== 'quiz') return;
+  const remaining = Math.round((deadline - Date.now()) / 1000);
+  left = remaining > 0 ? remaining : 0;
+  $('clock').textContent = S.time_left + ' ' + clock(left);
+  $('clock').className = left <= 300 ? 'clock low' : 'clock';
+  if (remaining <= 0) finish();
+}
+
+function finish() {
+  if (finished) return;
+  finished = true;
+  const score = QUESTIONS.reduce(function (acc, q, i) { return acc + (answers[i] === q.answer ? 1 : 0); }, 0);
+  $('scorenum').textContent = score + ' / ' + TOTAL;
+  $('scorepct').textContent = Math.round((score / TOTAL) * 100) + '%';
+  $('finished').textContent = fmt(S.finished, { name: studentName, time: clock(DURATION - left) });
+  $('review').innerHTML = QUESTIONS.map(function (q, i) {
+    const given = answers[i];
+    const ok = given === q.answer;
+    return '<div class="rrow"><div><div class="q">' + (i + 1) + '. ' + esc(q.prompt) + '</div>' +
+      '<div class="d">' + S.your_answer + ': ' + (given === null ? S.none : given + 1) + ' · ' + S.the_right + ': ' + (q.answer + 1) + '</div></div>' +
+      '<div class="v ' + (ok ? 'ok' : 'no') + '">' + (ok ? S.correct_word : S.wrong_word) + '</div></div>';
+  }).join('');
+  showStage('done');
+  log({
+    type: 'finish', name: studentName, sid: sid, version: S.version, score: score, total: TOTAL,
+    seconds: DURATION - left, answers: answers.map(function (a) { return a === null ? '-' : a + 1; }),
+    at: new Date().toISOString()
+  });
+}
+
+function esc(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function render() {
+  const q = QUESTIONS[index];
+  const picked = answers[index];
+  const answered = picked !== null;
+  $('qhead').textContent = fmt(S.q_of, { i: index + 1, n: TOTAL });
+  $('student').textContent = fmt(S.student, { name: studentName });
+  $('clock').textContent = S.time_left + ' ' + clock(left);
+  $('prog').style.width = Math.round((index / TOTAL) * 100) + '%';
+  $('prompt').textContent = q.prompt;
+  const stem = q.stemCode || q.code;
+  $('code').innerHTML = stem ? '<pre>' + esc(stem) + '</pre>' : '';
+  if (q.output) { $('outwrap').classList.remove('hidden'); $('out').textContent = q.output; }
+  else { $('outwrap').classList.add('hidden'); $('out').textContent = ''; }
+
+  $('options').innerHTML = '';
+  q.options.forEach(function (option, i) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt';
+    if (answered) {
+      if (i === q.answer) btn.className += ' right';
+      else if (i === picked) btn.className += ' wrong';
+      else btn.className += ' dim';
+    }
+    const inner = option.code
+      ? '<pre>' + esc(option.code) + '</pre>'
+      : '<div class="text">' + esc(option.text) + '</div>';
+    const mark = answered && i === q.answer ? '<span class="mark ok">&#10003;</span>'
+      : (answered && i === picked ? '<span class="mark no">&#10007;</span>' : '');
+    btn.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="body">' + inner + '</span>' + mark;
+    btn.addEventListener('click', function () { choose(i); });
+    $('options').appendChild(btn);
+  });
+
+  const fb = $('fb');
+  if (answered) {
+    const ok = picked === q.answer;
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.querySelector('strong').textContent = ok ? S.right : S.wrong;
+    fb.querySelector('span').textContent = S.right_is + ' ' + (q.answer + 1) + '. ' + q.why;
+    $('nextwrap').classList.remove('hidden');
+    $('next').textContent = index + 1 === TOTAL ? S.show_score : S.next;
+  } else {
+    fb.className = 'fb hidden';
+    $('nextwrap').classList.add('hidden');
+  }
+}
+
+function choose(i) {
+  if (answers[index] !== null) return;
+  answers[index] = i;
+  render();
+}
+
+$('next').addEventListener('click', function () {
+  if (index + 1 < TOTAL) { index += 1; render(); window.scrollTo(0, 0); }
+  else finish();
+});
+</script>
+</body>
+</html>

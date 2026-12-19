@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كويز توفاس</title>
+<style>
+  :root { --ink:#251f21; --ink2:#585254; --line:#e7e4e2; --panel:#f6f2ef; --teal:#2f8f7c; --red:#c8323c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fdfcfb; color:var(--ink);
+         font-family: "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif; font-size:16px; line-height:1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.02em; }
+  .fact { color: var(--ink2); font-size: 14px; margin: 0 0 14px; }
+  .intro { color: var(--ink2); margin: 0 0 22px; }
+  h2 { font-size: 19px; margin: 30px 0 12px; }
+  .facts { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .frow { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .frow span:first-child { color: var(--ink2); font-size: 14px; }
+  .frow span:last-child { font-weight: 600; }
+  label.field { display:block; margin: 14px 0 6px; color: var(--ink2); font-size: 14px; }
+  input[type=text] { width:100%; min-height:48px; padding:10px 12px; font:inherit; font-size:16px;
+                     border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  input[type=text]:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; }
+  button.main { min-height:48px; padding:10px 22px; font:inherit; font-weight:600; color:#fff; background:var(--ink);
+                border:1px solid var(--ink); border-radius:6px; cursor:pointer; }
+  button.main:disabled { background:var(--panel); color:#b6b0ad; border-color:var(--line); cursor:default; }
+  .hint { color:var(--ink2); font-size:13px; }
+  .callout { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:14px 16px; margin:18px 0; }
+  .callout strong { display:block; margin-bottom:4px; }
+  .bar { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; font-size:14px; color:var(--ink2); }
+  .clock { font-weight:600; color:var(--ink); white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .clock.low { color: var(--red); }
+  .progress { height:3px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:18px; }
+  .progress i { display:block; height:100%; background:var(--teal); }
+  pre { margin:12px 0; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:8px;
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; line-height:1.75;
+        white-space:pre-wrap; overflow-wrap:break-word; direction:ltr; text-align:left; }
+  pre.out { direction:rtl; text-align:right; font-family:inherit; font-size:15px; line-height:1.9; }
+  .cap { color:var(--ink2); font-size:13px; margin-top:12px; }
+  .opt { display:flex; align-items:flex-start; gap:10px; width:100%; text-align:right; font:inherit; color:var(--ink);
+         background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; cursor:pointer; }
+  .opt:hover { border-color:#c9c3c0; }
+  .opt .num { flex:0 0 auto; width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+              border:1px solid var(--line); border-radius:99px; font-size:12px; font-weight:600; color:var(--ink2); }
+  .opt .body { flex:1 1 auto; min-width:0; }
+  .opt pre { margin:0; padding:0; border:0; background:transparent; font-size:13px; }
+  .opt .text { white-space:pre-wrap; line-height:1.8; }
+  .opt.right { border-color:var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+  .opt.wrong { border-color:var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+  .opt.dim { opacity:.55; }
+  .mark { font-weight:700; }
+  .mark.ok { color:var(--teal); }
+  .mark.no { color:var(--red); }
+  .fb { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:12px 14px; margin:14px 0; }
+  .fb strong { display:block; }
+  .fb.ok { border-color:var(--teal); } .fb.ok strong { color:var(--teal); }
+  .fb.no { border-color:var(--red); } .fb.no strong { color:var(--red); }
+  .fb span { display:block; color:var(--ink2); font-size:14px; margin-top:4px; }
+  .score { display:flex; align-items:baseline; gap:14px; margin:6px 0 12px; }
+  .score b { font-size:40px; letter-spacing:-.02em; }
+  .score span { color:var(--ink2); font-size:16px; }
+  .review { border-top:1px solid var(--line); }
+  .rrow { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .rrow .q { color:var(--ink); }
+  .rrow .d { color:var(--ink2); font-size:13px; }
+  .rrow .v { font-weight:600; white-space:nowrap; }
+  .rrow .v.ok { color:var(--teal); } .rrow .v.no { color:var(--red); }
+  footer { margin-top:34px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink2); font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>كويز توفاس</h1>
+  <p class="fact">20 سؤال · 30 دقيقة</p>
+  <p class="intro">20 سؤال اختيار من متعدد من أسئلة امتحانات توفاس السابقة. كل إجابة بتتصحح لوحدها، والدرجة بتظهر في الآخر أوتوماتيك.</p>
+
+  <div class="facts"><div class="frow"><span>المعلّم</span><span>م. فايز محمد</span></div><div class="frow"><span>الموبايل</span><span>01014840754</span></div><div class="frow"><span>عدد الأسئلة</span><span>20 سؤال</span></div><div class="frow"><span>المدة</span><span>30 دقيقة</span></div></div>
+
+  <section id="stage-intro">
+    <h2>ابدأ الكويز</h2>
+    <p class="intro">اكتب اسمك وبس، مفيش تسجيل ولا إيميل ولا كلمة سر. إعداد م. فايز محمد — <bdi>01014840754</bdi>.</p>
+    <label class="field" for="name">اسمك</label>
+    <input id="name" type="text" autocomplete="off" spellcheck="false" placeholder="اكتب اسمك هنا">
+    <div class="actions">
+      <button class="main" id="start" type="button" disabled>ابدأ الكويز</button>
+      <span class="hint">الوقت بيبدأ أول ما تضغط «ابدأ الكويز» ومش بيتوقف.</span>
+    </div>
+    <div class="callout"><strong>قبل ما تبدأ</strong>الكويز 20 سؤال في 30 دقيقة. بعد ما تختار إجابة، التصحيح بيظهر على طول ومش هتقدر تغيّر إجابتك.</div>
+  </section>
+
+  <section id="stage-quiz" class="hidden">
+    <h2 id="qhead"></h2>
+    <div class="bar"><span id="student"></span><span class="clock" id="clock"></span></div>
+    <div class="progress"><i id="prog"></i></div>
+    <p id="prompt"></p>
+    <div id="code"></div>
+    <div id="outwrap" class="hidden"><p class="cap">المخرجات المطلوبة</p><pre class="out" id="out"></pre></div>
+    <div id="options"></div>
+    <div id="fb" class="fb hidden"><strong></strong><span></span></div>
+    <div class="actions hidden" id="nextwrap"><button class="main" id="next" type="button"></button></div>
+  </section>
+
+  <section id="stage-done" class="hidden">
+    <h2>النتيجة</h2>
+    <div class="score"><b id="scorenum"></b><span id="scorepct"></span></div>
+    <p id="finished"></p>
+    <div class="callout"><strong>النتيجة</strong>درجتك اتسجلت باسمك، وم. فايز بيشوف مين دخل الكويز ونتيجة كل واحد.</div>
+    <div class="review" id="review"></div>
+  </section>
+
+  <footer>الأسئلة مأخوذة من ملف امتحانات توفاس السابقة. التصحيح آلي، وم. فايز محمد — 01014840754.</footer>
+</div>
+
+<script>
+const S = {"lang": "ar", "dir": "rtl", "title": "كويز توفاس", "fact": "{n} سؤال · 30 دقيقة", "intro": "20 سؤال اختيار من متعدد من أسئلة امتحانات توفاس السابقة. كل إجابة بتتصحح لوحدها، والدرجة بتظهر في الآخر أوتوماتيك.", "facts": [["المعلّم", "م. فايز محمد"], ["الموبايل", "01014840754"], ["عدد الأسئلة", "{n} سؤال"], ["المدة", "30 دقيقة"]], "start_head": "ابدأ الكويز", "start_p": "اكتب اسمك وبس، مفيش تسجيل ولا إيميل ولا كلمة سر. إعداد م. فايز محمد — <bdi>01014840754</bdi>.", "name_label": "اسمك", "name_ph": "اكتب اسمك هنا", "start_btn": "ابدأ الكويز", "hint": "الوقت بيبدأ أول ما تضغط «ابدأ الكويز» ومش بيتوقف.", "note_title": "قبل ما تبدأ", "note": "الكويز 20 سؤال في 30 دقيقة. بعد ما تختار إجابة، التصحيح بيظهر على طول ومش هتقدر تغيّر إجابتك.", "q_of": "سؤال {i} من {n}", "student": "الطالب: {name}", "time_left": "الوقت المتبقي", "output_label": "المخرجات المطلوبة", "right": "إجابة صحيحة", "wrong": "إجابة غير صحيحة", "right_is": "الإجابة الصحيحة رقم", "next": "السؤال التالي", "show_score": "اعرض الدرجة", "score_head": "النتيجة", "finished": "{name}، خلصت الكويز في {time}.", "score_note": "درجتك اتسجلت باسمك، وم. فايز بيشوف مين دخل الكويز ونتيجة كل واحد.", "your_answer": "إجابتك", "the_right": "الصح", "none": "مفيش", "correct_word": "صح", "wrong_word": "غلط", "footer": "الأسئلة مأخوذة من ملف امتحانات توفاس السابقة. التصحيح آلي، وم. فايز محمد — 01014840754.", "need_name": "اكتب اسمك الأول (حرفين على الأقل).", "version": "A-ar"};
+const QUESTIONS = [{"id": 1, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "if (today > myBirthday) {\n  console.log(\"أكملت 25 عامًا اليوم.\");\n}\nlet today = \"27 سبتمبر\";\nlet myBirthday = \"27 سبتمبر\";"}, {"code": "let today = \"27 سبتمبر\";\nlet myBirthday = \"27 سبتمبر\";\n\nif (today == myBirthday) {\n  console.log(\"أكملت 25 عامًا اليوم.\");\n}"}, {"code": "let today = \"27 سبتمبر\";\nlet myBirthday = \"27 سبتمبر\";\n\nif (today > myBirthday) {\n  console.log(\"أكملت 25 عامًا اليوم.\");\n}"}, {"code": "if (today == myBirthday) {\n  console.log(\"أكملت 25 عامًا اليوم.\");\n}\nlet today = \"27 سبتمبر\";\nlet myBirthday = \"27 سبتمبر\";"}], "answer": 1, "why": "لازم المتغيّرات تتعرّف قبل استخدامها، والمقارنة بـ == لأن التاريخين متساويان.", "output": "أكملت 25 عامًا اليوم."}, {"id": 2, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "console.log(\"اسمي كومي.\");\nconsole.log(\"شكرًا لاستضافتي اليوم.\");"}, {"code": "\"اسمي كومي.\";\n\"شكرًا لاستضافتي اليوم.\";"}, {"code": "(\"اسمي كومي.\")console.log;\n(\"شكرًا لاستضافتي اليوم.\")console.log;"}], "answer": 0, "why": "console.log هي اللي تطبع، والكتابة لوحدها من غيرها مبتطبعش حاجة.", "output": "اسمي كومي.\nشكرًا لاستضافتي اليوم."}, {"id": 3, "prompt": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج:", "options": [{"text": "150"}, {"text": "50"}, {"text": "5000"}, {"text": "2"}], "answer": 1, "why": "100 - 50 = 50.", "stemCode": "let num1 = 100;\nlet num2 = 50;\n\nconsole.log(num1 - num2);"}, {"id": 4, "prompt": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج:", "options": [{"text": "دعنا نحسب.\n6"}, {"text": "دعنا نحسب.\n16"}, {"text": "دعنا نحسب.\n10"}, {"text": "دعنا نحسب.\n4"}], "answer": 2, "why": "8 + 2 = 10، والطبع بيحصل مرة لكل console.log.", "stemCode": "console.log(\"دعنا نحسب.\");\nconsole.log(8 + 2);"}, {"id": 5, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "\"صيف\" = let season;\n\nconsole.log(season);"}, {"code": "let season = \"صيف\";\n\nconsole.log(season);"}, {"code": "let season \"صيف\";\n\nconsole.log(season);"}], "answer": 1, "why": "التعريف الصح: let season = \"صيف\"; والباقي فيه خطأ في الكتابة.", "output": "صيف"}, {"id": 6, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"text": "المحطة التالية:\nالمحطة A.\nالمحطة التالية:\nالمحطة A."}, {"text": "المحطة التالية:\nالمحطة A.\nالمحطة التالية:\nالمحطة B."}, {"text": "المحطة التالية:\nالمحطة A.\nالمحطة التالية:\nالمحطة B المحطة A."}], "answer": 1, "why": "المتغيّر اتغيّر لـ المحطة B قبل الطبع التاني.", "output": "المحطة التالية:\nالمحطة A.\nالمحطة التالية:\nالمحطة B.", "stemCode": "let nextStation = \"المحطة A\";\n\nconsole.log(\"المحطة التالية:\");\nconsole.log(nextStation);\nnextStation = \"المحطة B\";\nconsole.log(\"المحطة التالية:\");\nconsole.log(nextStation);"}, {"id": 7, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let weight = 50;\nlet weightLimit = 100;\n\nif (weight >= weightLimit) {\n  console.log(\"تم تجاوز حد الوزن.\");\n} if {\n  console.log(\"ضمن نطاق التحميل.\");\n}"}, {"code": "let weight 50;\nlet weightLimit 100;\n\nif (weight >= weightLimit) {\n  console.log(\"تم تجاوز حد الوزن.\");\n} if {\n  console.log(\"ضمن نطاق التحميل.\");\n}"}, {"code": "let weight = 50;\nlet weightLimit = 100;\n\nif (weight >= weightLimit) {\n  console.log(\"تم تجاوز حد الوزن.\");\n} else {\n  console.log(\"ضمن نطاق التحميل.\");\n}"}, {"code": "let weight 50;\nlet weightLimit 100;\n\nif (weight >= weightLimit) {\n  console.log(\"تم تجاوز حد الوزن.\");\n} else {\n  console.log(\"ضمن نطاق التحميل.\");\n}"}], "answer": 2, "why": "لازم else بدل if التانية، والمتغيّرات تتعرّف بـ =.", "output": "ضمن نطاق التحميل."}, {"id": 8, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "else (currentRoomTemperature > coolingActivationTemperature) {\n  console.log(\"سأشغل مكيف الهواء.\");\n} else if {\n  console.log(\"تشغيل المدفأة.\");\n} else {\n  console.log(\"درجة الحرارة معتدلة.\");\n}"}, {"code": "if (currentRoomTemperature > coolingActivationTemperature) {\n  console.log(\"سأشغل مكيف الهواء.\");\n} else if {\n  console.log(\"تشغيل المدفأة.\");\n} else {\n  console.log(\"درجة الحرارة معتدلة.\");\n}"}, {"code": "else (currentRoomTemperature > coolingActivationTemperature) {\n  console.log(\"سأشغل مكيف الهواء.\");\n} else if (currentRoomTemperature < heatingActivationTemperature) {\n  console.log(\"تشغيل المدفأة.\");\n} else {\n  console.log(\"درجة الحرارة معتدلة.\");\n}"}, {"code": "if (currentRoomTemperature > coolingActivationTemperature) {\n  console.log(\"سأشغل مكيف الهواء.\");\n} else if (currentRoomTemperature < heatingActivationTemperature) {\n  console.log(\"تشغيل المدفأة.\");\n} else {\n  console.log(\"درجة الحرارة معتدلة.\");\n}"}], "answer": 3, "why": "الحرارة 14 أقل من 16، فبيتطبع تشغيل المدفأة، ولازم السلسلة تبدأ بـ if.", "output": "تشغيل المدفأة.", "stemCode": "let currentRoomTemperature = 14;\nlet heatingActivationTemperature = 16;\nlet coolingActivationTemperature = 30;"}, {"id": 9, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let fanStatus = \"عالي\";\n\nconsole.log(fanStatus);\nfanStatus = \"توقف\";\nconsole.log(fanStatus);"}, {"code": "let fanStatus = \"عالي\";\n\nfanStatus = \"توقف\";\nconsole.log(fanStatus);\nconsole.log(fanStatus);"}, {"code": "let fanStatus = \"عالي\";\n\nconsole.log(fanStatus);\nconsole.log(fanStatus);\nfanStatus = \"توقف\";"}], "answer": 0, "why": "لازم نطبع عالي الأول، وبعدين نغيّر القيمة لتوقف ونطبع تاني.", "output": "عالي\nتوقف"}, {"id": 10, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "console.log(\"الجو مشمس اليوم.\");"}, {"code": "\"الجو مشمس اليوم.\";"}], "answer": 0, "why": "لازم console.log حول النص، النص لوحده مبتطبعش.", "output": "الجو مشمس اليوم."}, {"id": 11, "prompt": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج:", "options": [{"text": "9\n5"}, {"text": "14\n5"}], "answer": 1, "why": "7 × 2 = 14، و 7 - 2 = 5، فالطبع 14 بعدين 5.", "stemCode": "let num1 = 7;\nlet num2 = 2;\n\nconsole.log(num1 * num2);\nconsole.log(num1 - num2);"}, {"id": 12, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let num = 9;\n\nnum = num - 1;\nconsole.log(num);"}, {"code": "let num = 9;\n\nnum - 1 = num;\nconsole.log(num);"}], "answer": 0, "why": "num = num - 1 بتنقص واحد، فبتطلع 8.", "output": "8"}, {"id": 13, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let currentAge = 4;\nlet childAge = 6;\n\nif (currentAge <= childAge) {\n  console.log(\"تطبيق خصم الأطفال.\");\n} else {\n  console.log(\"الأجرة العادية.\");\n}"}, {"code": "let currentAge = 4;\nlet childAge = 6;\n\nif (currentAge <= childAge) {\n  console.log(\"تطبيق خصم الأطفال.\");\n} else (currentAge > childAge) {\n  console.log(\"الأجرة العادية.\");\n}"}], "answer": 0, "why": "4 <= 6 صح، فبيطبع خصم الأطفال، ولازم else من غير شرط.", "output": "تطبيق خصم الأطفال."}, {"id": 14, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let myPaymentMethod = \"الدفع الرقمي\";\nlet paymentMethodWithCampaign = \"بطاقة الائتمان\";\nlet paymentMethodWithRewardPoint = \"الدفع الرقمي\";\n\nif (myPaymentMethod == paymentMethodWithCampaign) {\n  console.log(\"يمكنك المشاركة في العروض الترويجية الخاصة\");\n} else if (myPaymentMethod == paymentMethodWithRewardPoint) {\n  console.log(\"سوف تحصل على مكافآت نقاط.\");\n} else {\n  console.log(\"لا توجد مزايا خاصة.\");\n}"}, {"code": "let myPaymentMethod = \"الدفع الرقمي\";\nlet paymentMethodWithCampaign = \"بطاقة الائتمان\";\nlet paymentMethodWithRewardPoint = \"الدفع الرقمي\";\n\nif (myPaymentMethod == paymentMethodWithCampaign) {\n  console.log(\"يمكنك المشاركة في العروض الترويجية الخاصة\");\n} else (myPaymentMethod == paymentMethodWithRewardPoint) {\n  console.log(\"سوف تحصل على مكافآت نقاط.\");\n} else {\n  console.log(\"لا توجد مزايا خاصة.\");\n}"}, {"code": "let myPaymentMethod = \"الدفع الرقمي\";\nlet paymentMethodWithCampaign = \"بطاقة الائتمان\";\nlet paymentMethodWithRewardPoint = \"الدفع الرقمي\";\n\nif (myPaymentMethod == paymentMethodWithCampaign) {\n  console.log(\"يمكنك المشاركة في العروض الترويجية الخاصة\");\n} else if (myPaymentMethod == paymentMethodWithRewardPoint) {\n  console.log(\"سوف تحصل على مكافآت نقاط.\");\n} else {\n  console.log(\"لا توجد مزايا خاصة.\");\n}"}], "answer": 2, "why": "الدفع الرقمي مش بطاقة ائتمان، فبيروح لفرع المكافآت، ولازم else if.", "output": "سوف تحصل على مكافآت نقاط."}, {"id": 15, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let useCount = 10;\nlet limitUseCount = 12;\n\nif (useCount == limitUseCount) {\n  console.log(\"تم الوصول إلى حد الاستخدام.\");\n} else (useCount >= 8) {\n  console.log(\"تبقى القليل من الاستخدامات.\");\n}"}, {"code": "let useCount > 10;\nlet limitUseCount > 12;\n\nif (useCount == limitUseCount) {\n  console.log(\"تم الوصول إلى حد الاستخدام.\");\n} else (useCount >= 8) {\n  console.log(\"تبقى القليل من الاستخدامات.\");\n}"}, {"code": "let useCount > 10;\nlet limitUseCount > 12;\n\nif (useCount == limitUseCount) {\n  console.log(\"تم الوصول إلى حد الاستخدام.\");\n} else if (useCount >= 8) {\n  console.log(\"تبقى القليل من الاستخدامات.\");\n}"}, {"code": "let useCount = 10;\nlet limitUseCount = 12;\n\nif (useCount == limitUseCount) {\n  console.log(\"تم الوصول إلى حد الاستخدام.\");\n} else if (useCount >= 8) {\n  console.log(\"تبقى القليل من الاستخدامات.\");\n}"}], "answer": 3, "why": "10 مش = 12، و 10 >= 8 صح، فبيطبع تبقى القليل، والمتغيّرات لازم تتعرّف بـ =.", "output": "تبقى القليل من الاستخدامات."}, {"id": 16, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let weather = \"مطر\";\nif (weather(\"مطر\")) {\n  console.log(\"لنجففه في الداخل.\");\n} else {\n  console.log(\"لنجففه تحت الشمس.\");\n}"}, {"code": "let weather = \"مطر\";\nif (weather < \"مطر\") {\n  console.log(\"لنجففه في الداخل.\");\n} else {\n  console.log(\"لنجففه تحت الشمس.\");\n}"}, {"code": "let weather = \"مطر\";\nif (weather \"مطر\") {\n  console.log(\"لنجففه في الداخل.\");\n} else {\n  console.log(\"لنجففه تحت الشمس.\");\n}"}, {"code": "let weather = \"مطر\";\nif (weather == \"مطر\") {\n  console.log(\"لنجففه في الداخل.\");\n} else {\n  console.log(\"لنجففه تحت الشمس.\");\n}"}], "answer": 3, "why": "المقارنة بترجع صح بـ ==، و weather(\"مطر\") بتنادي زي دالة وبتعمل خطأ.", "output": "لنجففه في الداخل."}, {"id": 17, "prompt": "حدد النتيجة التي سيتم إخراجها عند تنفيذ هذا البرنامج:", "options": [{"text": "سيتم تطبيق رسوم الشحن."}, {"text": "سيكون الشحن مجاناً."}], "answer": 1, "why": "2200 أكبر من 2000، فبيطبع إن الشحن مجاناً.", "stemCode": "let purchaseAmount = 2200;\nlet freeShippingAmount = 2000;\n\nif (purchaseAmount > freeShippingAmount) {\n  console.log(\"سيكون الشحن مجاناً.\");\n} else {\n  console.log(\"سيتم تطبيق رسوم الشحن.\");\n}"}, {"id": 18, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let purchasePrice = 4000;\nlet additionalPurchasePrice = 2000;\nlet budget = 5000;\n\nif (purchasePrice > budget) {\n  console.log(\"ضمن الميزانية.\");\n} else {\n  console.log(\"ضمن الميزانية.\");\n}\npurchasePrice = purchasePrice + additionalPurchasePrice;"}, {"code": "let purchasePrice = 4000;\nlet additionalPurchasePrice = 2000;\nlet budget = 5000;\n\npurchasePrice = purchasePrice + additionalPurchasePrice;\nif (purchasePrice > budget) {\n  console.log(\"فوق الميزانية.\");\n} else {\n  console.log(\"ضمن الميزانية.\");\n}"}], "answer": 1, "why": "لازم نجمع المشتريات قبل المقارنة، ساعتها 6000 أكبر من 5000.", "output": "فوق الميزانية."}, {"id": 19, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "if (myWallet > bookPrice) {\n  console.log(\"يمكنك شراء الكتاب.\");\n} else {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n}\n\nlet bookPrice = 1500;\nlet myWallet = 1000;"}, {"code": "let bookPrice = 1500;\nlet myWallet = 1000;\n\nif (myWallet < bookPrice) {\n  console.log(\"يمكنك شراء الكتاب.\");\n} else {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n}"}, {"code": "if (myWallet < bookPrice) {\n  console.log(\"يمكنك شراء الكتاب.\");\n} else {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n}\n\nlet bookPrice = 1500;\nlet myWallet = 1000;"}, {"code": "let bookPrice = 1500;\nlet myWallet = 1000;\n\nif (myWallet > bookPrice) {\n  console.log(\"يمكنك شراء الكتاب.\");\n} else {\n  console.log(\"ليس لديك ما يكفي من المال.\");\n}"}], "answer": 3, "why": "1000 مش أكبر من 1500، فبيطبع إن مفيش فلوس كفاية، والمتغيّرات لازم تتعرّف الأول.", "output": "ليس لديك ما يكفي من المال."}, {"id": 20, "prompt": "حدد البرنامج الذي يقوم بإخراج ما يلي:", "options": [{"code": "let studyHour = 0;\n\nconsole.log(\"سأبدأ الدراسة الذاتية.\");\nstudyHour - studyHour + 3;\nconsole.log(\"هذه هي المدة التي درستها.\");\nconsole.log(studyHour);"}, {"code": "let studyHour = 0;\n\nconsole.log(\"سأبدأ الدراسة الذاتية.\");\nstudyHour = studyHour + 3;\nconsole.log(\"هذه هي المدة التي درستها.\");\nconsole.log(studyHour);"}], "answer": 1, "why": "لازم إسناد studyHour = studyHour + 3، والطبع بعد كده بيطلع 3.", "output": "سأبدأ الدراسة الذاتية.\nهذه هي المدة التي درستها.\n3"}];
+const _p = ["gwMDM1", "ZTItZTc2OGE1YT", "QwOS00YWViLWEw", "YmRmNzc0NjYtZT", "Job29rLnNpdGUv", "aHR0cHM6Ly93ZW"];
+const WEBHOOK = atob(_p.slice().reverse().join(''));
+const TOTAL = QUESTIONS.length;
+const DURATION = 1800;
+const sid = Math.random().toString(36).slice(2, 10);
+
+let stage = 'intro', index = 0, answers = new Array(TOTAL).fill(null);
+let deadline = null, left = DURATION, finished = false, studentName = '';
+
+const $ = (id) => document.getElementById(id);
+const pad = (v) => (v < 10 ? '0' + v : '' + v);
+const clock = (s) => pad(Math.floor(Math.max(0, s) / 60)) + ':' + pad(Math.max(0, s) % 60);
+const fmt = (tpl, map) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
+
+function log(payload) {
+  try {
+    fetch(WEBHOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(function () {});
+  } catch (e) {}
+}
+
+function showStage(name) {
+  stage = name;
+  $('stage-intro').classList.toggle('hidden', name !== 'intro');
+  $('stage-quiz').classList.toggle('hidden', name !== 'quiz');
+  $('stage-done').classList.toggle('hidden', name !== 'done');
+  window.scrollTo(0, 0);
+}
+
+$('name').addEventListener('input', function () {
+  $('start').disabled = this.value.trim().length < 2;
+});
+
+$('start').addEventListener('click', function () {
+  const clean = $('name').value.trim().replace(/\s+/g, ' ');
+  if (clean.length < 2) return;
+  studentName = clean;
+  deadline = Date.now() + DURATION * 1000;
+  left = DURATION;
+  showStage('quiz');
+  render();
+  log({ type: 'entry', name: clean, sid: sid, version: S.version, at: new Date().toISOString() });
+  window.setInterval(tick, 1000);
+});
+
+function tick() {
+  if (stage !== 'quiz') return;
+  const remaining = Math.round((deadline - Date.now()) / 1000);
+  left = remaining > 0 ? remaining : 0;
+  $('clock').textContent = S.time_left + ' ' + clock(left);
+  $('clock').className = left <= 300 ? 'clock low' : 'clock';
+  if (remaining <= 0) finish();
+}
+
+function finish() {
+  if (finished) return;
+  finished = true;
+  const score = QUESTIONS.reduce(function (acc, q, i) { return acc + (answers[i] === q.answer ? 1 : 0); }, 0);
+  $('scorenum').textContent = score + ' / ' + TOTAL;
+  $('scorepct').textContent = Math.round((score / TOTAL) * 100) + '%';
+  $('finished').textContent = fmt(S.finished, { name: studentName, time: clock(DURATION - left) });
+  $('review').innerHTML = QUESTIONS.map(function (q, i) {
+    const given = answers[i];
+    const ok = given === q.answer;
+    return '<div class="rrow"><div><div class="q">' + (i + 1) + '. ' + esc(q.prompt) + '</div>' +
+      '<div class="d">' + S.your_answer + ': ' + (given === null ? S.none : given + 1) + ' · ' + S.the_right + ': ' + (q.answer + 1) + '</div></div>' +
+      '<div class="v ' + (ok ? 'ok' : 'no') + '">' + (ok ? S.correct_word : S.wrong_word) + '</div></div>';
+  }).join('');
+  showStage('done');
+  log({
+    type: 'finish', name: studentName, sid: sid, version: S.version, score: score, total: TOTAL,
+    seconds: DURATION - left, answers: answers.map(function (a) { return a === null ? '-' : a + 1; }),
+    at: new Date().toISOString()
+  });
+}
+
+function esc(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function render() {
+  const q = QUESTIONS[index];
+  const picked = answers[index];
+  const answered = picked !== null;
+  $('qhead').textContent = fmt(S.q_of, { i: index + 1, n: TOTAL });
+  $('student').textContent = fmt(S.student, { name: studentName });
+  $('clock').textContent = S.time_left + ' ' + clock(left);
+  $('prog').style.width = Math.round((index / TOTAL) * 100) + '%';
+  $('prompt').textContent = q.prompt;
+  const stem = q.stemCode || q.code;
+  $('code').innerHTML = stem ? '<pre>' + esc(stem) + '</pre>' : '';
+  if (q.output) { $('outwrap').classList.remove('hidden'); $('out').textContent = q.output; }
+  else { $('outwrap').classList.add('hidden'); $('out').textContent = ''; }
+
+  $('options').innerHTML = '';
+  q.options.forEach(function (option, i) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt';
+    if (answered) {
+      if (i === q.answer) btn.className += ' right';
+      else if (i === picked) btn.className += ' wrong';
+      else btn.className += ' dim';
+    }
+    const inner = option.code
+      ? '<pre>' + esc(option.code) + '</pre>'
+      : '<div class="text">' + esc(option.text) + '</div>';
+    const mark = answered && i === q.answer ? '<span class="mark ok">&#10003;</span>'
+      : (answered && i === picked ? '<span class="mark no">&#10007;</span>' : '');
+    btn.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="body">' + inner + '</span>' + mark;
+    btn.addEventListener('click', function () { choose(i); });
+    $('options').appendChild(btn);
+  });
+
+  const fb = $('fb');
+  if (answered) {
+    const ok = picked === q.answer;
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.querySelector('strong').textContent = ok ? S.right : S.wrong;
+    fb.querySelector('span').textContent = S.right_is + ' ' + (q.answer + 1) + '. ' + q.why;
+    $('nextwrap').classList.remove('hidden');
+    $('next').textContent = index + 1 === TOTAL ? S.show_score : S.next;
+  } else {
+    fb.className = 'fb hidden';
+    $('nextwrap').classList.add('hidden');
+  }
+}
+
+function choose(i) {
+  if (answers[index] !== null) return;
+  answers[index] = i;
+  render();
+}
+
+$('next').addEventListener('click', function () {
+  if (index + 1 < TOTAL) { index += 1; render(); window.scrollTo(0, 0); }
+  else finish();
+});
+</script>
+</body>
+</html>

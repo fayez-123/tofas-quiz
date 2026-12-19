@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOFAS Quiz</title>
+<style>
+  :root { --ink:#251f21; --ink2:#585254; --line:#e7e4e2; --panel:#f6f2ef; --teal:#2f8f7c; --red:#c8323c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fdfcfb; color:var(--ink);
+         font-family: "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif; font-size:16px; line-height:1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.02em; }
+  .fact { color: var(--ink2); font-size: 14px; margin: 0 0 14px; }
+  .intro { color: var(--ink2); margin: 0 0 22px; }
+  h2 { font-size: 19px; margin: 30px 0 12px; }
+  .facts { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .frow { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .frow span:first-child { color: var(--ink2); font-size: 14px; }
+  .frow span:last-child { font-weight: 600; }
+  label.field { display:block; margin: 14px 0 6px; color: var(--ink2); font-size: 14px; }
+  input[type=text] { width:100%; min-height:48px; padding:10px 12px; font:inherit; font-size:16px;
+                     border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  input[type=text]:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; }
+  button.main { min-height:48px; padding:10px 22px; font:inherit; font-weight:600; color:#fff; background:var(--ink);
+                border:1px solid var(--ink); border-radius:6px; cursor:pointer; }
+  button.main:disabled { background:var(--panel); color:#b6b0ad; border-color:var(--line); cursor:default; }
+  .hint { color:var(--ink2); font-size:13px; }
+  .callout { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:14px 16px; margin:18px 0; }
+  .callout strong { display:block; margin-bottom:4px; }
+  .bar { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; font-size:14px; color:var(--ink2); }
+  .clock { font-weight:600; color:var(--ink); white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .clock.low { color: var(--red); }
+  .progress { height:3px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:18px; }
+  .progress i { display:block; height:100%; background:var(--teal); }
+  pre { margin:12px 0; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:8px;
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; line-height:1.75;
+        white-space:pre-wrap; overflow-wrap:break-word; direction:ltr; text-align:left; }
+  pre.out { direction:ltr; text-align:left; font-family:inherit; font-size:15px; line-height:1.9; }
+  .cap { color:var(--ink2); font-size:13px; margin-top:12px; }
+  .opt { display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left; font:inherit; color:var(--ink);
+         background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; cursor:pointer; }
+  .opt:hover { border-color:#c9c3c0; }
+  .opt .num { flex:0 0 auto; width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+              border:1px solid var(--line); border-radius:99px; font-size:12px; font-weight:600; color:var(--ink2); }
+  .opt .body { flex:1 1 auto; min-width:0; }
+  .opt pre { margin:0; padding:0; border:0; background:transparent; font-size:13px; }
+  .opt .text { white-space:pre-wrap; line-height:1.8; }
+  .opt.right { border-color:var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+  .opt.wrong { border-color:var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+  .opt.dim { opacity:.55; }
+  .mark { font-weight:700; }
+  .mark.ok { color:var(--teal); }
+  .mark.no { color:var(--red); }
+  .fb { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:12px 14px; margin:14px 0; }
+  .fb strong { display:block; }
+  .fb.ok { border-color:var(--teal); } .fb.ok strong { color:var(--teal); }
+  .fb.no { border-color:var(--red); } .fb.no strong { color:var(--red); }
+  .fb span { display:block; color:var(--ink2); font-size:14px; margin-top:4px; }
+  .score { display:flex; align-items:baseline; gap:14px; margin:6px 0 12px; }
+  .score b { font-size:40px; letter-spacing:-.02em; }
+  .score span { color:var(--ink2); font-size:16px; }
+  .review { border-top:1px solid var(--line); }
+  .rrow { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .rrow .q { color:var(--ink); }
+  .rrow .d { color:var(--ink2); font-size:13px; }
+  .rrow .v { font-weight:600; white-space:nowrap; }
+  .rrow .v.ok { color:var(--teal); } .rrow .v.no { color:var(--red); }
+  footer { margin-top:34px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink2); font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TOFAS Quiz</h1>
+  <p class="fact">20 questions · 30 minutes</p>
+  <p class="intro">20 multiple-choice questions from past TOFAS exams. Every answer is marked as soon as you pick it, and your score appears at the end automatically.</p>
+
+  <div class="facts"><div class="frow"><span>Teacher</span><span>Mr. Fayez Mohamed</span></div><div class="frow"><span>Phone</span><span>01014840754</span></div><div class="frow"><span>Questions</span><span>20 questions</span></div><div class="frow"><span>Duration</span><span>30 minutes</span></div></div>
+
+  <section id="stage-intro">
+    <h2>Start the quiz</h2>
+    <p class="intro">Just type your name. No sign-up, no email, no password. Prepared by Mr. Fayez Mohamed — <bdi>01014840754</bdi>.</p>
+    <label class="field" for="name">Your name</label>
+    <input id="name" type="text" autocomplete="off" spellcheck="false" placeholder="Type your name here">
+    <div class="actions">
+      <button class="main" id="start" type="button" disabled>Start the quiz</button>
+      <span class="hint">The timer starts the moment you press Start and it does not pause.</span>
+    </div>
+    <div class="callout"><strong>Before you start</strong>20 questions in 30 minutes. Once you pick an answer it is marked immediately and you cannot change it.</div>
+  </section>
+
+  <section id="stage-quiz" class="hidden">
+    <h2 id="qhead"></h2>
+    <div class="bar"><span id="student"></span><span class="clock" id="clock"></span></div>
+    <div class="progress"><i id="prog"></i></div>
+    <p id="prompt"></p>
+    <div id="code"></div>
+    <div id="outwrap" class="hidden"><p class="cap">Expected output</p><pre class="out" id="out"></pre></div>
+    <div id="options"></div>
+    <div id="fb" class="fb hidden"><strong></strong><span></span></div>
+    <div class="actions hidden" id="nextwrap"><button class="main" id="next" type="button"></button></div>
+  </section>
+
+  <section id="stage-done" class="hidden">
+    <h2>Your score</h2>
+    <div class="score"><b id="scorenum"></b><span id="scorepct"></span></div>
+    <p id="finished"></p>
+    <div class="callout"><strong>Your score</strong>Your score is saved under your name, and Mr. Fayez can see who took the quiz and what each student scored.</div>
+    <div class="review" id="review"></div>
+  </section>
+
+  <footer>Questions taken from the past TOFAS exam papers. Marked automatically. Mr. Fayez Mohamed — 01014840754.</footer>
+</div>
+
+<script>
+const S = {"lang": "en", "dir": "ltr", "title": "TOFAS Quiz", "fact": "{n} questions · 30 minutes", "intro": "20 multiple-choice questions from past TOFAS exams. Every answer is marked as soon as you pick it, and your score appears at the end automatically.", "facts": [["Teacher", "Mr. Fayez Mohamed"], ["Phone", "01014840754"], ["Questions", "{n} questions"], ["Duration", "30 minutes"]], "start_head": "Start the quiz", "start_p": "Just type your name. No sign-up, no email, no password. Prepared by Mr. Fayez Mohamed — <bdi>01014840754</bdi>.", "name_label": "Your name", "name_ph": "Type your name here", "start_btn": "Start the quiz", "hint": "The timer starts the moment you press Start and it does not pause.", "note_title": "Before you start", "note": "20 questions in 30 minutes. Once you pick an answer it is marked immediately and you cannot change it.", "q_of": "Question {i} of {n}", "student": "Student: {name}", "time_left": "Time left", "output_label": "Expected output", "right": "Correct answer", "wrong": "Wrong answer", "right_is": "The correct answer is number", "next": "Next question", "show_score": "Show my score", "score_head": "Your score", "finished": "{name}, you finished the quiz in {time}.", "score_note": "Your score is saved under your name, and Mr. Fayez can see who took the quiz and what each student scored.", "your_answer": "Your answer", "the_right": "Correct", "none": "none", "correct_word": "Right", "wrong_word": "Wrong", "footer": "Questions taken from the past TOFAS exam papers. Marked automatically. Mr. Fayez Mohamed — 01014840754.", "need_name": "Type your name first (at least two letters).", "version": "C-en"};
+const QUESTIONS = [{"id": 1, "prompt": "Select the program that produces the following output:", "options": [{"code": "let price = 2500;\nlet discount = 500;\n\nif (price >= 2500) {\n  console.log(\"You get a 500 yen discount because your total exceeds 2500 yen.\");\n  price = price - discount;\n}\nconsole.log(\"Payment amount:\");\nconsole.log(price);"}, {"code": "let price = 2500;\nlet discount = 500;\n\nprice >= 2500 {\n  console.log(\"You get a 500 yen discount because your total exceeds 2500 yen.\");\n  price = price - discount;\n}\nconsole.log(\"Payment amount:\");\nconsole.log(price);"}, {"code": "let price = 2500;\nlet discount = 500;\n\nprice = price - discount;\nprice >= 2500 {\n  console.log(\"You get a 500 yen discount because your total exceeds 2500 yen.\");\n}\nconsole.log(\"Payment amount:\");\nconsole.log(price);"}, {"code": "let price = 2500;\nlet discount = 500;\n\nprice = price - discount;\nif (price >= 2500) {\n  console.log(\"You get a 500 yen discount because your total exceeds 2500 yen.\");\n}\nconsole.log(\"Payment amount:\");\nconsole.log(price);"}], "answer": 0, "why": "It needs if (price >= 2500) before the discount; the others have a condition without if or apply the discount first.", "output": "You get a 500 yen discount because your total exceeds 2500 yen.\nPayment amount:\n2000"}, {"id": 2, "prompt": "Select the program that produces the following output:", "options": [{"code": "\"Nice to meet you, I am Ken.\";\n\"I look forward to working with you.\";"}, {"code": "console.log;(\"Nice to meet you, I am Ken.\")\nconsole.log;(\"I look forward to working with you.\")"}, {"code": "console.log(\"Nice to meet you, I am Ken.\");\nconsole.log(\"I look forward to working with you.\");"}], "answer": 2, "why": "console.log must be called with its parentheses; the others put a stray ; in the wrong place.", "output": "Nice to meet you, I am Ken.\nI look forward to working with you."}, {"id": 3, "prompt": "Select the result that will be printed when this program runs:", "options": [{"text": "Let's calculate.\n2"}, {"text": "Let's calculate.\n50"}, {"text": "Let's calculate.\n5"}, {"text": "Let's calculate.\n15"}], "answer": 1, "why": "10 * 5 = 50, so it prints 50.", "stemCode": "console.log(\"Let's calculate.\");\nconsole.log(10 * 5);"}, {"id": 4, "prompt": "Select the program that produces the following output:", "options": [{"code": "let month = \"September\";\n\nconsole.log(month);"}, {"code": "let month \"September\";\n\nconsole.log(month);"}, {"code": "let month > \"September\" ;\nconsole.log(month) ;"}], "answer": 0, "why": "The declaration needs = between the name and the value.", "output": "September"}, {"id": 5, "prompt": "Select the program that produces the following output:", "options": [{"code": "let month = \"September\";\n\nif {\n  console.log(\"The summer heat is still strong and ongoing.\");\n}"}, {"code": "let month > \"September\";\nif {\n  console.log(\"The summer heat is still strong and ongoing.\");\n}"}, {"code": "let month = \"September\";\n\nif (month == \"September\") {\n  console.log(\"The summer heat is still strong and ongoing.\");\n}"}, {"code": "let month > \"September\";\n\nif (month == \"September\") {\n  console.log(\"The summer heat is still strong and ongoing.\");\n}"}], "answer": 2, "why": "It needs = in the declaration and if (month == \"September\") around the condition.", "output": "The summer heat is still strong and ongoing."}, {"id": 6, "prompt": "Select the program that produces the following output:", "options": [{"code": "let favouriteFood = \"Omurice\";\nlet todayDinner = \"Omurice\";\n\nif (favouriteFood - todayDinner) {\n  console.log(\"Tonight's dinner is my favorite food.\");\n}"}, {"code": "let favouriteFood = \"Omurice\";\nlet todayDinner = \"Omurice\";\n\nif (favouriteFood == todayDinner) {\n  console.log(\"Tonight's dinner is my favorite food.\");\n}"}, {"code": "let favouriteFood = \"Omurice\";\nlet todayDinner = \"Omurice\";\n\nif (favouriteFood < todayDinner) {\n  console.log(\"Tonight's dinner is my favorite food.\");\n}"}], "answer": 1, "why": "The comparison must use ==.", "output": "Tonight's dinner is my favorite food."}, {"id": 7, "prompt": "Select the program that produces the following output:", "options": [{"code": "let destination = \"School\";\n\nif (destination == \"Bus stop.\") {\n  console.log(\"I arrived at the bus stop.\");\n} else if (destination == \"School\") {\n  console.log(\"I arrived at school.\");\n} else {\n  console.log(\"I do not know the destination.\");\n}"}, {"code": "let destination = \"School\";\n\nif (destination == \"Bus stop.\") {\n  console.log(\"I arrived at the bus stop.\");\n} else (destination == \"School\") {\n  console.log(\"I arrived at school.\");\n} else {\n  console.log(\"I do not know the destination.\");\n}"}, {"code": "let destination = \"School\";\n\nif (destination = \"Bus stop.\") {\n  console.log(\"I arrived at the bus stop.\");\n} else if (destination = \"School\") {\n  console.log(\"I arrived at school.\");\n} else {\n  console.log(\"I do not know the destination.\");\n}"}, {"code": "let destination = \"School\";\n\nif (destination = \"Bus stop.\") {\n  console.log(\"I arrived at the bus stop.\");\n} else (destination = \"School\") {\n  console.log(\"I arrived at school.\");\n} else {\n  console.log(\"I do not know the destination.\");\n}"}], "answer": 0, "why": "It needs else if rather than a bare else, and == in the comparison.", "output": "I arrived at school."}, {"id": 8, "prompt": "Select the program that produces the following output:", "options": [{"code": "let action = \"Studying\";\nlet timeZone = 16;\n\nif (timeZone < 15) {\n  action = \"I will have a snack.\";\n}\nconsole.log(action);"}, {"code": "let action = \"Studying\";\nlet timeZone = 16;\n\nif (timeZone > 15) {\n  action(\"I will have a snack.\");\n}\nconsole.log(action);"}, {"code": "let action = \"Studying\";\nlet timeZone = 16;\n\nif (timeZone > 15) {\n  action = \"I will have a snack.\";\n}\nconsole.log(action);"}, {"code": "let action = \"Studying\";\nlet timeZone = 16;\n\nif (timeZone < 15) {\n  action(\"I will have a snack.\");\n}\nconsole.log(action);"}], "answer": 2, "why": "16 is greater than 15, so the assignment action = ... must happen inside the condition.", "output": "I will have a snack."}, {"id": 9, "prompt": "Select the result that will be printed when this program runs:", "options": [{"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num is 7\");\n} else (num == 9) {\n  console.log(\"num is 9\");\n} else {\n  console.log(\"num is a number that is not equal to 7 or 9\");\n}\nif (num > 10) {\n  console.log(\"num is a number greater than 10\");\n}"}, {"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num is 7\");\n} else if (num == 9) {\n  console.log(\"num is 9\");\n} else {\n  console.log(\"num is a number that is not equal to 7 or 9\");\n}\nif (num > 10) {\n  console.log(\"num is a number greater than 10\");\n}"}, {"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num is 7\");\n} else (num == 9) {\n  console.log(\"num is 9\");\n} else {\n  console.log(\"num is a number that is not equal to 7 or 9\");\n}\nif (num < 10) {\n  console.log(\"num is a number greater than 10\");\n}"}, {"code": "let num = 15;\n\nif (num == 7) {\n  console.log(\"num is 7\");\n} else if (num == 9) {\n  console.log(\"num is 9\");\n} else {\n  console.log(\"num is a number that is not equal to 7 or 9\");\n}\nif (num < 10) {\n  console.log(\"num is a number greater than 10\");\n}"}], "answer": 1, "why": "15 is neither 7 nor 9 so the third message prints, and 15 > 10 prints the second line; it needs else if.", "output": "num is a number that is not equal to 7 or 9\nnum is a number greater than 10"}, {"id": 10, "prompt": "Select the program that produces the following output:", "options": [{"code": "let greeting = \"Let's eat.\";\n\nconsole.log(greeting);\ngreeting(\"Thanks for the meal.\");\nconsole.log(greeting);"}, {"code": "let greeting = \"Let's eat.\";\n\ngreeting(\"Thanks for the meal.\");\nconsole.log(greeting);\nconsole.log(greeting);"}, {"code": "let greeting = \"Let's eat.\";\n\ngreeting = \"Thanks for the meal.\";\nconsole.log(greeting);\nconsole.log(greeting);"}, {"code": "let greeting = \"Let's eat.\";\n\nconsole.log(greeting);\ngreeting = \"Thanks for the meal.\";\nconsole.log(greeting);"}], "answer": 3, "why": "It must print first, then assign the new value, then print again.", "output": "Let's eat.\nThanks for the meal."}, {"id": 11, "prompt": "Select the program that produces the following output:", "options": [{"code": "if (weight >= 60) {\n  console.log(\"My weight is 60 kg or more.\");\n} else {\n  console.log(\"My weight is less than 60 kg.\");\n}\n\nlet weight = 40;"}, {"code": "let weight = 40;\n\nif (weight >= 60) {\n  console.log(\"My weight is 60 kg or more.\");\n} else {\n  console.log(\"My weight is less than 60 kg.\");\n}"}, {"code": "let weight = 40;\n\nif (weight >= 60) {\n  console.log(\"My weight is 60 kg or more.\");\n} if {\n  console.log(\"My weight is less than 60 kg.\");\n}"}, {"code": "if (weight >= 60) {\n  console.log(\"My weight is 60 kg or more.\");\n} if {\n  console.log(\"My weight is less than 60 kg.\");\n}\nlet weight = 40;"}], "answer": 1, "why": "The declaration comes before use, and 40 < 60 prints the second line; it needs else.", "output": "My weight is less than 60 kg."}, {"id": 12, "prompt": "Select the program that produces the following output:", "options": [{"code": "let sport \"Football.\";\n\nsport;"}, {"code": "let sport = \"Football.\";\n\nconsole.log(sport);"}, {"code": "let sport \"Football.\";\n\nconsole.log(sport);"}, {"code": "let sport = \"Football.\";\n\nsport;"}], "answer": 1, "why": "The declaration needs = and the print needs console.log.", "output": "Football."}, {"id": 13, "prompt": "Select the program that produces the following output:", "options": [{"code": "let batteryResidual = 20;\n\nif (batteryResidual < 10) {\n  console.log(\"Charging is recommended.\");\n} else (batteryResidual < 30) {\n  console.log(\"Battery is low.\");\n} else {\n  console.log(\"Battery level is good.\");\n}"}, {"code": "let batteryResidual = 20;\n\nif (batteryResidual < 10) {\n  console.log(\"Charging is recommended.\");\n} else if (batteryResidual < 30) {\n  console.log(\"Battery is low.\");\n} else {\n  console.log(\"Battery level is good.\");\n}"}], "answer": 1, "why": "20 is not below 10 but is below 30, so the low-battery line prints; it needs else if.", "output": "Battery is low."}, {"id": 14, "prompt": "Select the program that produces the following output:", "options": [{"code": "let plan \"B\";\n\nif (plan == \"A\") {\n  console.log(\"You are on the premium plan.\");\n} else if (plan == \"B\") {\n  console.log(\"You are on the standard plan.\");\n} else {\n  console.log(\"You are on the light plan.\");\n}"}, {"code": "let plan \"B\";\n\nif (plan == \"A\") {\n  console.log(\"You are on the premium plan.\");\n} (plan == \"B\") {\n  console.log(\"You are on the standard plan.\");\n} else {\n  console.log(\"You are on the light plan.\");\n}"}, {"code": "let plan = \"B\";\n\nif (plan == \"A\") {\n  console.log(\"You are on the premium plan.\");\n} (plan == \"B\") {\n  console.log(\"You are on the standard plan.\");\n} else {\n  console.log(\"You are on the light plan.\");\n}"}, {"code": "let plan = \"B\";\n\nif (plan == \"A\") {\n  console.log(\"You are on the premium plan.\");\n} else if (plan == \"B\") {\n  console.log(\"You are on the standard plan.\");\n} else {\n  console.log(\"You are on the light plan.\");\n}"}], "answer": 3, "why": "plan is \"B\" so the standard-plan line prints; it needs = in the declaration and else if.", "output": "You are on the standard plan."}, {"id": 15, "prompt": "Select the program that produces the following output:", "options": [{"code": "let group = \"White\";\nlet num = 15;\n\nif (group == \"White\") {\n  console.log(\"Team White.\");\n} else {\n  console.log(\"Team Red.\");\n}\nif (num < 10) {\n  console.log(\"Group A.\");\n} else (num < 20) {\n  console.log(\"Group B.\");\n} else {\n  console.log(\"Group C.\");\n}"}, {"code": "let group = \"White\";\nlet num = 15;\n\nif (group == \"White\") {\n  console.log(\"Team White.\");\n}\nconsole.log(\"Team Red.\");\nif (num < 10) {\n  console.log(\"Group A.\");\n} else (num < 20) {\n  console.log(\"Group B.\");\n} else {\n  console.log(\"Group C.\");\n}"}, {"code": "let group = \"White\";\nlet num = 15;\n\nif (group == \"White\") {\n  console.log(\"Team White.\");\n} else {\n  console.log(\"Team Red.\");\n}\nif (num < 10) {\n  console.log(\"Group A.\");\n} else if (num < 20) {\n  console.log(\"Group B.\");\n} else {\n  console.log(\"Group C.\");\n}"}, {"code": "let group = \"White\";\nlet num = 15;\n\nif (group == \"White\") {\n  console.log(\"Team White.\");\n}\nconsole.log(\"Team Red.\");\nif (num < 10) {\n  console.log(\"Group A.\");\n} else if (num < 20) {\n  console.log(\"Group B.\");\n} else {\n  console.log(\"Group C.\");\n}"}], "answer": 2, "why": "White gives Team White, and 15 is not below 10 but is below 20 so Group B prints; it needs else if.", "output": "Team White.\nGroup B."}, {"id": 16, "prompt": "Select the program that produces the following output:", "options": [{"code": "let password = \"123456\";\n\nif (password \"123456\") {\n  console.log(\"Lock opened.\");\n} if {\n  console.log(\"Incorrect password.\");\n}"}, {"code": "let password = \"123456\";\n\nif (password \"123456\") {\n  console.log(\"Lock opened.\");\n} else {\n  console.log(\"Incorrect password.\");\n}"}, {"code": "let password = \"123456\";\n\nif (password == \"123456\") {\n  console.log(\"Lock opened.\");\n} else {\n  console.log(\"Incorrect password.\");\n}"}, {"code": "let password = \"123456\";\n\nif (password == \"123456\") {\n  console.log(\"Lock opened.\");\n} if {\n  console.log(\"Incorrect password.\");\n}"}], "answer": 2, "why": "It needs == in the comparison and else for the wrong-password line.", "output": "Lock opened."}, {"id": 17, "prompt": "Select the program that produces the following output:", "options": [{"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nif (myTestScore > classAverage) {\n  console.log(\"My test score was below the class average.\");\n} else {\n  console.log(\"My test score was above the class average.\");\n}"}, {"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nif (myTestScore < classAverage) {\n  console.log(\"My test score was below the class average.\");\n} else {\n  console.log(\"My test score was above the class average.\");\n}"}, {"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nelse (myTestScore > classAverage) {\n  console.log(\"My test score was below the class average.\");\n} else {\n  console.log(\"My test score was above the class average.\");\n}"}, {"code": "let myTestScore = 70;\nlet classAverage = 80;\n\nelse (myTestScore < classAverage) {\n  console.log(\"My test score was below the class average.\");\n} else {\n  console.log(\"My test score was above the class average.\");\n}"}], "answer": 1, "why": "70 is below 80 so the below-average line prints; it must start with if.", "output": "My test score was below the class average."}, {"id": 18, "prompt": "Select the program that produces the following output:", "options": [{"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price < wallet) {\n  console.log(\"I will make the purchase.\");\n  wallet = wallet - price;\n}\nif (wallet == 0) {\n  console.log(\"You do not have enough money.\");\n} else {\n  console.log(\"This is how much money you have.\");\n  console.log(wallet);\n}"}, {"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price > wallet) {\n  console.log(\"I will make the purchase.\");\n  wallet = wallet - price;\n}\nif (wallet == 0) {\n  console.log(\"You do not have enough money.\");\n} else {\n  console.log(\"This is how much money you have.\");\n  console.log(wallet);\n}"}, {"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price > wallet) {\n  console.log(\"I will make the purchase.\");\n  wallet = wallet - price;\n}\nif (wallet = 0) {\n  console.log(\"You do not have enough money.\");\n} else {\n  console.log(\"This is how much money you have.\");\n  console.log(wallet);\n}"}, {"code": "let price = 3000;\nlet wallet = 5000;\n\nif (price < wallet) {\n  console.log(\"I will make the purchase.\");\n  wallet = wallet - price;\n}\nif (wallet = 0) {\n  console.log(\"You do not have enough money.\");\n} else {\n  console.log(\"This is how much money you have.\");\n  console.log(wallet);\n}"}], "answer": 0, "why": "price < wallet so it buys, wallet becomes 2000, and 2000 is not zero so the amount prints; the second check needs ==.", "output": "I will make the purchase.\nThis is how much money you have.\n2000"}, {"id": 19, "prompt": "Select the program that produces the following output:", "options": [{"code": "(\"It is a hot day.\");"}, {"code": "console.log(\"It is a hot day.\");"}], "answer": 1, "why": "It needs console.log to print; parentheses alone print nothing.", "output": "It is a hot day."}, {"id": 20, "prompt": "Select the program that produces the following output:", "options": [{"code": "let apple = 3;\n\nconsole.log(apple);\nif {\n  apple = apple + 5;\n  console.log(\"I bought more apples\");\n}"}, {"code": "let apple = 3;\n\nif {\n  apple = apple + 5;\n  console.log(\"I bought more apples\");\n}\nconsole.log(apple);"}, {"code": "let apple = 3;\n\nif (apple < 5) {\n  apple = apple + 5;\n  console.log(\"I bought more apples\");\n}\nconsole.log(apple);"}, {"code": "let apple = 3;\n\nconsole.log(apple);\nif (apple < 5) {\n  apple = apple + 5;\n  console.log(\"I bought more apples\");\n}"}], "answer": 2, "why": "It needs if (apple < 5) and the final print with console.log(apple).", "output": "I bought more apples\n8"}];
+const _p = ["gwMDM1", "ZTItZTc2OGE1YT", "QwOS00YWViLWEw", "YmRmNzc0NjYtZT", "Job29rLnNpdGUv", "aHR0cHM6Ly93ZW"];
+const WEBHOOK = atob(_p.slice().reverse().join(''));
+const TOTAL = QUESTIONS.length;
+const DURATION = 1800;
+const sid = Math.random().toString(36).slice(2, 10);
+
+let stage = 'intro', index = 0, answers = new Array(TOTAL).fill(null);
+let deadline = null, left = DURATION, finished = false, studentName = '';
+
+const $ = (id) => document.getElementById(id);
+const pad = (v) => (v < 10 ? '0' + v : '' + v);
+const clock = (s) => pad(Math.floor(Math.max(0, s) / 60)) + ':' + pad(Math.max(0, s) % 60);
+const fmt = (tpl, map) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
+
+function log(payload) {
+  try {
+    fetch(WEBHOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(function () {});
+  } catch (e) {}
+}
+
+function showStage(name) {
+  stage = name;
+  $('stage-intro').classList.toggle('hidden', name !== 'intro');
+  $('stage-quiz').classList.toggle('hidden', name !== 'quiz');
+  $('stage-done').classList.toggle('hidden', name !== 'done');
+  window.scrollTo(0, 0);
+}
+
+$('name').addEventListener('input', function () {
+  $('start').disabled = this.value.trim().length < 2;
+});
+
+$('start').addEventListener('click', function () {
+  const clean = $('name').value.trim().replace(/\s+/g, ' ');
+  if (clean.length < 2) return;
+  studentName = clean;
+  deadline = Date.now() + DURATION * 1000;
+  left = DURATION;
+  showStage('quiz');
+  render();
+  log({ type: 'entry', name: clean, sid: sid, version: S.version, at: new Date().toISOString() });
+  window.setInterval(tick, 1000);
+});
+
+function tick() {
+  if (stage !== 'quiz') return;
+  const remaining = Math.round((deadline - Date.now()) / 1000);
+  left = remaining > 0 ? remaining : 0;
+  $('clock').textContent = S.time_left + ' ' + clock(left);
+  $('clock').className = left <= 300 ? 'clock low' : 'clock';
+  if (remaining <= 0) finish();
+}
+
+function finish() {
+  if (finished) return;
+  finished = true;
+  const score = QUESTIONS.reduce(function (acc, q, i) { return acc + (answers[i] === q.answer ? 1 : 0); }, 0);
+  $('scorenum').textContent = score + ' / ' + TOTAL;
+  $('scorepct').textContent = Math.round((score / TOTAL) * 100) + '%';
+  $('finished').textContent = fmt(S.finished, { name: studentName, time: clock(DURATION - left) });
+  $('review').innerHTML = QUESTIONS.map(function (q, i) {
+    const given = answers[i];
+    const ok = given === q.answer;
+    return '<div class="rrow"><div><div class="q">' + (i + 1) + '. ' + esc(q.prompt) + '</div>' +
+      '<div class="d">' + S.your_answer + ': ' + (given === null ? S.none : given + 1) + ' · ' + S.the_right + ': ' + (q.answer + 1) + '</div></div>' +
+      '<div class="v ' + (ok ? 'ok' : 'no') + '">' + (ok ? S.correct_word : S.wrong_word) + '</div></div>';
+  }).join('');
+  showStage('done');
+  log({
+    type: 'finish', name: studentName, sid: sid, version: S.version, score: score, total: TOTAL,
+    seconds: DURATION - left, answers: answers.map(function (a) { return a === null ? '-' : a + 1; }),
+    at: new Date().toISOString()
+  });
+}
+
+function esc(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function render() {
+  const q = QUESTIONS[index];
+  const picked = answers[index];
+  const answered = picked !== null;
+  $('qhead').textContent = fmt(S.q_of, { i: index + 1, n: TOTAL });
+  $('student').textContent = fmt(S.student, { name: studentName });
+  $('clock').textContent = S.time_left + ' ' + clock(left);
+  $('prog').style.width = Math.round((index / TOTAL) * 100) + '%';
+  $('prompt').textContent = q.prompt;
+  const stem = q.stemCode || q.code;
+  $('code').innerHTML = stem ? '<pre>' + esc(stem) + '</pre>' : '';
+  if (q.output) { $('outwrap').classList.remove('hidden'); $('out').textContent = q.output; }
+  else { $('outwrap').classList.add('hidden'); $('out').textContent = ''; }
+
+  $('options').innerHTML = '';
+  q.options.forEach(function (option, i) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt';
+    if (answered) {
+      if (i === q.answer) btn.className += ' right';
+      else if (i === picked) btn.className += ' wrong';
+      else btn.className += ' dim';
+    }
+    const inner = option.code
+      ? '<pre>' + esc(option.code) + '</pre>'
+      : '<div class="text">' + esc(option.text) + '</div>';
+    const mark = answered && i === q.answer ? '<span class="mark ok">&#10003;</span>'
+      : (answered && i === picked ? '<span class="mark no">&#10007;</span>' : '');
+    btn.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="body">' + inner + '</span>' + mark;
+    btn.addEventListener('click', function () { choose(i); });
+    $('options').appendChild(btn);
+  });
+
+  const fb = $('fb');
+  if (answered) {
+    const ok = picked === q.answer;
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.querySelector('strong').textContent = ok ? S.right : S.wrong;
+    fb.querySelector('span').textContent = S.right_is + ' ' + (q.answer + 1) + '. ' + q.why;
+    $('nextwrap').classList.remove('hidden');
+    $('next').textContent = index + 1 === TOTAL ? S.show_score : S.next;
+  } else {
+    fb.className = 'fb hidden';
+    $('nextwrap').classList.add('hidden');
+  }
+}
+
+function choose(i) {
+  if (answers[index] !== null) return;
+  answers[index] = i;
+  render();
+}
+
+$('next').addEventListener('click', function () {
+  if (index + 1 < TOTAL) { index += 1; render(); window.scrollTo(0, 0); }
+  else finish();
+});
+</script>
+</body>
+</html>
